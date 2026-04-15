@@ -1,0 +1,6 @@
+@DGCSchoolapi_HostAddress = http://localhost:5085
+
+GET {{DGCSchoolapi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
