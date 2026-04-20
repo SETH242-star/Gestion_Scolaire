@@ -20,7 +20,7 @@ namespace DGCSchoolapi.DataAccesses
             {
                 conn.Open();
                 // Rappel : guillemets obligatoires si majuscules dans pgAdmin
-                string sql = "SELECT * FROM \"Etudiants\"";
+                string sql = "SELECT * FROM \"etudiants\"";
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     using (var reader = cmd.ExecuteReader())
@@ -47,7 +47,7 @@ namespace DGCSchoolapi.DataAccesses
             using (var conn = new NpgsqlConnection(_connectionString))
             {
                 conn.Open();
-                string sql = "INSERT INTO \"Etudiants\" (\"Nom\", \"Prenom\", \"Matricule\") VALUES (@nom, @pre, @mat)";
+                string sql = "INSERT INTO \"etudiants\" (\"Nom\", \"Prenom\", \"Matricule\") VALUES (@nom, @pre, @mat)";
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     cmd.Parameters.AddWithValue("@nom", etu.Nom);
@@ -64,7 +64,7 @@ namespace DGCSchoolapi.DataAccesses
             using (var conn = new NpgsqlConnection(_connectionString))
             {  conn.Open();
 
-                var delette = "DELETE FROM \"Etudiants\" WHERE \"Id\" = @id";
+                var delette = "DELETE FROM \"etudiants\" WHERE \"Id\" = @id";
                 using (var cmd = new NpgsqlCommand(delette, conn))
                 {
                     cmd.Parameters.AddWithValue("@id",id);
@@ -81,7 +81,7 @@ namespace DGCSchoolapi.DataAccesses
             using (var conn = new NpgsqlConnection(_connectionString))
             {
                 conn.Open();
-                var put = "UPDATE \"Etudiants\" SET \"Nom\" = @nom, \"Prenom\" = @pre, \"Matricule\" = @mat WHERE \"Id\" = @id";
+                var put = "UPDATE \"etudiants\" SET \"Nom\" = @nom, \"Prenom\" = @pre, \"Matricule\" = @mat WHERE \"Id\" = @id";
                 using(var cmd = new NpgsqlCommand(put, conn))
                 {
                     cmd.Parameters.AddWithValue("@id", etudiant.Id);

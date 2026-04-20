@@ -56,18 +56,17 @@ namespace DGCSchoolapi.Controllers
         // --- Modification --- 
 
         [HttpPut("{etudiantId}/{coursId}")]
-        public IActionResult Put(int eid,int cid, [FromBody] Inscription inscriptionModifie)
+        public IActionResult Put(int etudiantId, int coursId, [FromBody] Inscription inscriptionModifie)
         {
-            // On vérifie si ça ne correspond pas
-            if (eid != inscriptionModifie.EtudiantId && cid != inscriptionModifie.CoursId)
+            if (etudiantId != inscriptionModifie.EtudiantId || coursId != inscriptionModifie.CoursId)
             {
-                return BadRequest(new { message = "L'ID de l'URL ne correspond pas à l'ID de l'inscription." });
+                return BadRequest(new { message = "Les IDs de l'URL ne correspondent pas à l'objet." });
             }
 
             try
             {
-                _repo.Put(inscriptionModifie);
-                return Ok(new { message = "Information modifiée avec succès" });
+                _repo.Put(inscriptionModifie); // Un seul appel suffit
+                return Ok(new { message = "Note mise à jour avec succès" });
             }
             catch (Exception ex)
             {

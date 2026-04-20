@@ -31,7 +31,7 @@ namespace DGCSchoolapi.DataAccesses
                             liste.Add(new Inscription
                             {
                                 EtudiantId = (int)reader["EtudiantId"],
-                                CoursId = (int)reader["CoursId "],
+                                CoursId = (int)reader["CoursId"],
                                 Note = Convert.ToDecimal(reader["Note"])
                             });
                         }
@@ -42,16 +42,17 @@ namespace DGCSchoolapi.DataAccesses
         }
 
         // --- ADD (VOID) ---
-        public void Add(Inscription inscription)
+        public void Add(int EtudiantId, int CoursId, Inscription inscription)
         {
             using (var conn = new NpgsqlConnection(_connectionString))
             {
                 conn.Open();
-                string sql = "INSERT INTO \"Inscription\" (\"Note\") VALUES (@note)";
+                string sql = "INSERT INTO \"Inscription\"(\"EtudiantId\", \"CoursId\", \"Note\") VALUES (@eid, @cid, @note)";
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     cmd.Parameters.AddWithValue("@note", inscription.Note);
-                    cmd.Parameters.AddWithValue("")
+                    cmd.Parameters.AddWithValue("@eid", inscription.EtudiantId);
+                    cmd.Parameters.AddWithValue("@cid", inscription.CoursId);
                     cmd.ExecuteNonQuery();
                 }
             }
@@ -59,42 +60,58 @@ namespace DGCSchoolapi.DataAccesses
 
 
         // --- Delette ---
+        // --- ADD ---
+        public void Add(Inscription inscription)
+        {
+            using (var conn = new NpgsqlConnection(_connectionString))
+            {
+                conn.Open();
+                // Correction : Utiliser @eid, @cid et @note sans guillemets
+                string sql = "INSERT INTO \"Inscription\"(\"EtudiantId\", \"CoursId\", \"Note\") VALUES (@eid, @cid, @note)";
+                using (var cmd = new NpgsqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@eid", inscription.EtudiantId);
+                    cmd.Parameters.AddWithValue("@cid", inscription.CoursId); // Correction du doublon ici
+                    cmd.Parameters.AddWithValue("@note", (object)inscription.Note ?? DBNull.Value); // Gère le cas où la note est vide
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        // --- DELETE ---
         public void Delete(int eid, int cid)
         {
             using (var conn = new NpgsqlConnection(_connectionString))
             {
                 conn.Open();
-
-                var delette = "DELETE FROM \"Inscription\" WHERE \"EtudiantId\" = @ied AND \"CoursId\" = @cId";
+                // Correction : Harmonisation des noms @eid et @cid
+                var delette = "DELETE FROM \"inscription\" WHERE \"etudiantId\" = @eid AND \"coursId\" = @cid";
                 using (var cmd = new NpgsqlCommand(delette, conn))
                 {
                     cmd.Parameters.AddWithValue("@eid", eid);
                     cmd.Parameters.AddWithValue("@cid", cid);
                     cmd.ExecuteNonQuery();
-
                 }
-
             }
         }
 
-        // --- PUT --- 
-        public void Put(int id, Inscription inscription)
+        // --- PUT ---
+        public void Put(Inscription inscription)
         {
             using (var conn = new NpgsqlConnection(_connectionString))
             {
                 conn.Open();
-                var put = "UPDATE \"Inscription\" SET  \"Note\" = @note WHERE \"EtudiantId\" = @eId AND \"CoursId\" = @cId";
+                // Correction : Harmonisation de la casse @eid et @cid
+                var put = "UPDATE \"Inscription\" SET \"Note\" = @note WHERE \"EtudiantId\" = @eid AND \"CoursId\" = @cid";
                 using (var cmd = new NpgsqlCommand(put, conn))
                 {
                     cmd.Parameters.AddWithValue("@eid", inscription.EtudiantId);
                     cmd.Parameters.AddWithValue("@cid", inscription.CoursId);
-                    cmd.Parameters.AddWithValue("@note", inscription.Note);
+                    cmd.Parameters.AddWithValue("@note", (object)inscription.Note ?? DBNull.Value);
                     cmd.ExecuteNonQuery();
-
                 }
             }
         }
-
 
     }
 }

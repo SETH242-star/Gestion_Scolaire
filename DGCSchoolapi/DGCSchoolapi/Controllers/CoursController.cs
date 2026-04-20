@@ -34,7 +34,6 @@ namespace DGCSchoolapi.Controllers
 
         // --- AJOUTER ---
         [HttpPost]
-        [HttpPost]
         public IActionResult Post([FromBody] Cours cours)
         {
             // Validation : l'objet ne doit pas être null
@@ -56,24 +55,21 @@ namespace DGCSchoolapi.Controllers
         }
 
         // --- Modification ---
-        [HttpPut("{Id}/{ProfesseurId}")]
+        [HttpPut("{id}/{pid}")] // Assure-toi d'avoir les deux dans la route
         public IActionResult Put(int id, int pid, [FromBody] Cours coursModifie)
         {
-            // On vérifie si ça ne correspond pas
-            if (id != coursModifie.Id && pid != coursModifie.ProfesseurId)
-            {
-                return BadRequest(new { message = "L'ID de l'URL ne correspond pas à l'ID au cours." });
-            }
+            // ... tes vérifications ...
 
             try
             {
-                _repo.Put(id, coursModifie);
-                _repo.Put(pid, coursModifie);
-                return Ok(new { message = "Information modifiée avec succès" });
+                // CORRECTION : On passe les 3 arguments demandés par le Repo
+                _repo.Put(id, pid, coursModifie);
+
+                return Ok(new { message = "Cours modifié avec succès" });
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "Erreur interne", error = ex.Message });
+                return StatusCode(500, new { message = "Erreur", error = ex.Message });
             }
         }
 

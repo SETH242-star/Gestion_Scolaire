@@ -21,7 +21,7 @@ namespace DGCSchoolapi.DataAccesses
             {
                 conn.Open();
                 // Rappel : guillemets obligatoires si majuscules dans pgAdmin
-                string sql = "SELECT * FROM \"Cours\"";
+                string sql = "SELECT * FROM \"cours\"";
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     using (var reader = cmd.ExecuteReader())
@@ -47,10 +47,12 @@ namespace DGCSchoolapi.DataAccesses
             using (var conn = new NpgsqlConnection(_connectionString))
             {
                 conn.Open();
-                string sql = "INSERT INTO \"Cours\" (\"Titre\") VALUES (@titre)";
+                // Correction : Pas de guillemets autour de @titre et @pid
+                string sql = "INSERT INTO \"cours\" (\"Titre\", \"ProfesseurId\") VALUES (@titre, @pid)";
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     cmd.Parameters.AddWithValue("@titre", cours.Titre);
+                    cmd.Parameters.AddWithValue("@pid", cours.ProfesseurId);
                     cmd.ExecuteNonQuery();
                 }
             }
@@ -63,7 +65,7 @@ namespace DGCSchoolapi.DataAccesses
             {
                 conn.Open();
 
-                var delette = "DELETE FROM \"Cours\" WHERE \"Id\" = @id AND \"ProfesseurId\" = @pid";
+                var delette = "DELETE FROM \"cours\" WHERE \"Id\" = @id AND \"ProfesseurId\" = @pid";
                 using (var cmd = new NpgsqlCommand(delette, conn))
                 {
                     cmd.Parameters.AddWithValue("@id", id);
@@ -81,7 +83,7 @@ namespace DGCSchoolapi.DataAccesses
             using (var conn = new NpgsqlConnection(_connectionString))
             {
                 conn.Open();
-                var put = "UPDATE \"Cours\" SET \"Titre\" = @titre WHERE \"Id\" = @id AND \"ProfesseurId\" = @pid";
+                var put = "UPDATE \"cours\" SET \"Titre\" = @titre WHERE \"Id\" = @id AND \"ProfesseurId\" = @pid";
                 using (var cmd = new NpgsqlCommand(put, conn))
                 {
                     cmd.Parameters.AddWithValue("@id", cours.Id);
